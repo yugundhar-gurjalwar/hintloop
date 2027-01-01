@@ -81,9 +81,7 @@ describe("POST /api/auth/register", () => {
 });
 
 describe("login and sessions", () => {
-  const login = (body: object) => request(app).post("/api/auth/login").send(body);
-
-  it("POST /api/auth/login sets an httpOnly, SameSite=Lax cookie", async () => {
+  it("logs in with the correct password and never returns passwordHash", async () => {
     await register(asha);
     const res = await login({ email: asha.email, password: asha.password });
 
@@ -91,43 +89,37 @@ describe("login and sessions", () => {
     expect(res.body).toEqual({
       user: { id: expect.any(String), name: "Asha", email: "asha@example.com", role: "student" },
     });
-    const cookie = (res.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith("hintloop_session="));
+  });
+
+  it("sets an httpOnly, SameSite=Lax cookie", async () => {
+    await register(asha);
+    const res = await login({ email: asha.email, password: asha.password });
+
+    const cookies = res.headers["set-cookie"] as unknown as string[];
+    const cookie = cookies.find((c) => c.startsWith("hintloop_session="));
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
   });
 
   it("gives the same 401 message for a wrong password and an unknown email", async () => {
-  await register(asha);
-  const wrongPassword = await login({ email: asha.email, password: "wrong-password" });
-  const unknownEmail = await login({ email: "nobody@example.com", password: asha.password });
-
-  expect(wrongPassword.status).toBe(401);
-  expect(unknownEmail.status).toBe(401);
-  expect(unknownEmail.body).toEqual(wrongPassword.body);
-});
-
-  it("login rejects { email: { $ne: null } } with 400", async () => {
     await register(asha);
+    const wrongPassword = await login({ email: asha.email, password: "wrong-password" });
+    const unknownEmail = await login({ email: "nobody@example.com", password: asha.password });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(unknownEmail.status).toBe(401);
+    expect(unknownEmail.body).toEqual(wrongPassword.body);
+    expect(wrongPassword.headers["set-cookie"]).toBeUndefined();
+  });
+
+  it("rejects { email: { $ne: null } } with 400", async () => {
     const res = await login({ email: { $ne: null }, password: { $ne: null } });
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
   });
 
-  it("logs in with the correct password and never returns passwordHash", async () => {
-  await register(asha);
-  const res = await login({ email: asha.email, password: asha.password });
-
-  expect(res.status).toBe(200);
-  expect(res.body).toEqual({
-    user: { id: expect.any(String), name: "Asha", email: "asha@example.com", role: "student" },
-    });
-  });
-
-it.todo("POST /api/auth/login sets an httpOnly, SameSite=Lax cookie");
-it.todo("login rejects { email: { $ne: null } } with 400");
-it.todo("GET /api/auth/me returns the current user, or 401 without a cookie");
-it.todo("POST /api/auth/logout clears the cookie");
-it.todo("requireRole('instructor') returns 403 for a student");
+  it.todo("GET /api/auth/me returns the current user, or 401 without a cookie");
+  it.todo("POST /api/auth/logout clears the cookie");
+  it.todo("requireRole('instructor') returns 403 for a student");
 });
-

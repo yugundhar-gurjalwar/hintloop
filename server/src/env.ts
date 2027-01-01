@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 const schema = z
@@ -5,8 +6,12 @@ const schema = z
     PORT: z.coerce.number().int().positive().default(4000),
     MONGODB_URI: z.string().min(1).default("mongodb://127.0.0.1:27017/hintloop"),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    // Signs the session cookie. Set a long random value in production.
-    SESSION_SECRET: z.string().min(32, "Use at least 32 characters.").default("dev-only-insecure-session-secret-change-me"),
+    // Signs the session cookie. Without one, a random secret is used and a restart signs everyone out.
+    // There is no fixed default: this repo is public, so anyone could use it to forge a session.
+    SESSION_SECRET: z
+      .string()
+      .min(32, "Use at least 32 characters.")
+      .default(() => randomBytes(32).toString("hex")),
   })
   .refine((e) => e.NODE_ENV !== "production" || process.env.SESSION_SECRET !== undefined, {
     message: "SESSION_SECRET must be set in production.",
