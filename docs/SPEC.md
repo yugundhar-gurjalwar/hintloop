@@ -107,7 +107,7 @@ Errors always look like `{ "error": { "code", "message", "fields?" } }`.
 
 **Status in MongoDB instead of Redis.** One server is enough for version 1. On startup, the server picks up submissions left in `queued` or `running`. A real queue becomes worthwhile with more than one server.
 
-**JWT in an httpOnly cookie.** Page scripts can't read it. React and the API share one origin, and `SameSite=Lax` limits cross-site requests.
+**Signed token in an httpOnly cookie.** The token holds the user id and expiry, signed with HMAC-SHA256. Page scripts can't read it. React and the API share one origin, and `SameSite=Lax` limits cross-site requests.
 
 **Human approval.** The AI can be wrong, and a student could write instructions to it inside a code comment. Code is passed as data, the output must match a schema, and an instructor checks it.
 
