@@ -6,15 +6,15 @@ Work in small pull requests, even alone: one branch per task, a clear descriptio
 
 ## 1. Accounts (2 to 10 January)
 
-- [ ] Push this repo to GitHub and see CI pass
+- [x] Push this repo to GitHub and see CI pass
 - [x] `User` model with a unique email index
 - [x] Password hashing
 - [x] Register route, with Zod validation
-- [ ] Login, logout and `me` routes
-- [ ] `requireAuth` and `requireRole` middleware
+- [x] Login, logout and `me` routes
+- [x] `requireAuth` and `requireRole` middleware
 - [ ] Rate limit on login and register
 - [ ] Script that promotes a user to instructor
-- [ ] Login and register pages in React
+- [x] Login and register pages in React
 - [ ] Deploy the app, even this early
 
 **Done when:** every todo in `server/tests/auth.test.ts` is a passing test, and you can register on the live site.

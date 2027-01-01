@@ -1,35 +1,45 @@
-import { useEffect, useState } from "react";
-
-type Health = { status: string; db: "connected" | "disconnected" };
+import { Navigate, Outlet, Route, Routes } from "react-router";
+import { useAuth } from "./auth/AuthContext";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
 
 export function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { user, status, retry } = useAuth();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/health", { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Health check returned ${res.status}`);
-        return res.json() as Promise<Health>;
-      })
-      .then(setHealth)
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, []);
+  // Wait for the answer, so signed-in users don't see the sign-in page flash on refresh.
+  if (status === "loading") {
+    return (
+      <main className="page">
+        <p role="status">Loading…</p>
+      </main>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <main className="card">
+        <h1>Can't load HintLoop</h1>
+        <p>The server isn't responding. Try again in a moment.</p>
+        <button type="button" onClick={() => void retry()}>
+          Try again
+        </button>
+      </main>
+    );
+  }
 
   return (
-    <main>
-      <h1>HintLoop</h1>
-      <p>Code feedback that gives hints, checked by an instructor.</p>
-      <dl aria-live="polite">
-        <dt>API</dt>
-        <dd>{failed ? "not reachable" : health ? "running" : "checking"}</dd>
-        <dt>Database</dt>
-        <dd>{failed ? "unknown" : (health?.db ?? "checking")}</dd>
-      </dl>
-    </main>
+    <Routes>
+      {/* Signed-in pages. This is for convenience only: the API does the real access checks. */}
+      <Route element={user ? <Outlet /> : <Navigate to="/login" replace />}>
+        <Route index element={<HomePage />} />
+      </Route>
+      {/* Signed-out pages */}
+      <Route element={user ? <Navigate to="/" replace /> : <Outlet />}>
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
