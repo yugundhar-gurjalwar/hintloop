@@ -5,6 +5,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import { HttpError } from "./errors.js";
 import { errorHandler } from "./middleware/error.js";
+import { authRouter } from "./routes/auth.js";
 
 const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 
@@ -20,7 +21,7 @@ export function createApp() {
     res.json({ status: "ok", db: connected ? "connected" : "disconnected" });
   });
 
-  // Milestone 1: mount your auth router here.
+  app.use("/api/auth", authRouter);
 
   app.use("/api", (req) => {
     throw new HttpError(404, "NOT_FOUND", `No route for ${req.method} ${req.originalUrl}`);

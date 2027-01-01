@@ -12,6 +12,7 @@
     "spike:sandbox": "node spikes/sandbox.mjs"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "mongoose": "^9.14.2",
@@ -22,6 +23,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2",

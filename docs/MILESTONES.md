@@ -7,9 +7,10 @@ Work in small pull requests, even alone: one branch per task, a clear descriptio
 ## 1. Accounts (2 to 10 January)
 
 - [ ] Push this repo to GitHub and see CI pass
-- [ ] `User` model with a unique email index
-- [ ] Password hashing
-- [ ] Register, login, logout and `me` routes, with Zod validation
+- [x] `User` model with a unique email index
+- [x] Password hashing
+- [x] Register route, with Zod validation
+- [ ] Login, logout and `me` routes
 - [ ] `requireAuth` and `requireRole` middleware
 - [ ] Rate limit on login and register
 - [ ] Script that promotes a user to instructor
