@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import helmet from "helmet";
 import mongoose from "mongoose";
+import { env } from "./env.js";
 import { HttpError } from "./errors.js";
 import { errorHandler } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.js";
@@ -13,6 +14,9 @@ const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 // Builds the app without opening a port, so tests can use it directly.
 export function createApp() {
   const app = express();
+
+  // Tells Express how many proxies to trust when it works out a visitor's IP address.
+  app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
   app.use(helmet());
   app.use(express.json({ limit: "100kb" }));

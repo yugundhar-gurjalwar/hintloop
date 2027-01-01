@@ -15,7 +15,9 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err: Error) => {
     console.error(`MongoDB connection failed: ${err.message}`);
-    console.error("Check MONGODB_URI in server/.env, then restart.");
+    console.error("Check MONGODB_URI, then restart.");
+    // On the live site, stop so that the host restarts the app and tries again.
+    if (env.NODE_ENV === "production") process.exit(1);
   });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

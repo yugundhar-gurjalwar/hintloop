@@ -1,0 +1,24 @@
+# Render reads this file to create the live site: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: hintloop
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass # Deploy only after the GitHub checks pass.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render puts three proxies in front of the app. Without this, every visitor shares one login limit.
+      - key: TRUST_PROXY_HOPS
+        value: "3"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false # Render asks for this, so the password never enters the repo.

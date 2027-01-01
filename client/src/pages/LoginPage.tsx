@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { useAuthForm } from "../auth/useAuthForm";
@@ -5,6 +6,7 @@ import { Field } from "../components/Field";
 
 export function LoginPage() {
   const { login } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
   const form = useAuthForm((data) =>
     login({ email: String(data.get("email")), password: String(data.get("password")) }),
   );
@@ -23,10 +25,14 @@ export function LoginPage() {
         <Field
           label="Password"
           name="password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete="current-password"
           error={form.fieldErrors.password}
         />
+        <label className="check">
+          <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+          Show password
+        </label>
         <button type="submit" disabled={form.sending}>
           {form.sending ? "Signing in…" : "Sign in"}
         </button>

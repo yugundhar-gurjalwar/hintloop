@@ -32,6 +32,7 @@ You need Node 22.12 or later and a MongoDB database, either installed locally or
 | `npm test` | runs the tests |
 | `npm run typecheck` | checks the types |
 | `npm run build` | builds both parts for production |
+| `npm run make-instructor -w server <email>` | makes a registered user an instructor |
 | `npm start` | serves the built app on port 4000 |
 
 ## Design
