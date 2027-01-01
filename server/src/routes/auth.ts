@@ -2,14 +2,14 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { HttpError } from "../errors.js";
 import { toPublicUser, User } from "../models/user.js";
-import { setSessionCookie } from "../session.js";
-import { loginSchema, registerSchema } from "../validation/auth.js";
+import { registerSchema } from "../validation/auth.js";
+import { loginSchema } from "../validation/auth.js";
+import { requireAuth } from "../middleware/auth.js";
+import { SESSION_COOKIE, setSessionCookie } from "../session.js";
 
 const BCRYPT_COST = 12;
 const MONGO_DUPLICATE_KEY = 11000;
-
-// Compared against when the email is unknown, so both failures take about the same time.
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_COST);
+const DUMMY_HASH = bcrypt.hashSync("no-such-user", BCRYPT_COST);
 
 export const authRouter = Router();
 
@@ -29,6 +29,10 @@ authRouter.post("/register", async (req, res) => {
   }
 });
 
+function isDuplicateKey(err: unknown): boolean {
+  return err instanceof Error && "code" in err && err.code === MONGO_DUPLICATE_KEY;
+}
+
 authRouter.post("/login", async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
 
@@ -45,6 +49,11 @@ authRouter.post("/login", async (req, res) => {
   res.json({ user: toPublicUser(user) });
 });
 
-function isDuplicateKey(err: unknown): boolean {
-  return err instanceof Error && "code" in err && err.code === MONGO_DUPLICATE_KEY;
-}
+authRouter.get("/me", requireAuth, (_req, res) => {
+  res.json({ user: toPublicUser(res.locals.user) });
+});
+
+authRouter.post("/logout", (_req, res) => {
+  res.clearCookie(SESSION_COOKIE);
+  res.status(204).end();
+});

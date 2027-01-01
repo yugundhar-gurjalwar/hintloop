@@ -4,6 +4,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { User } from "../src/models/user.js";
 import { startTestDb, stopTestDb } from "./db.js";
+import express from "express";
+import { requireRole } from "../src/middleware/auth.js";
+import { errorHandler } from "../src/middleware/error.js";
 
 const app = createApp();
 const asha = { name: "Asha", email: "asha@example.com", password: "correct-horse" };
@@ -119,7 +122,45 @@ describe("login and sessions", () => {
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
   });
 
-  it.todo("GET /api/auth/me returns the current user, or 401 without a cookie");
-  it.todo("POST /api/auth/logout clears the cookie");
-  it.todo("requireRole('instructor') returns 403 for a student");
+  it("GET /api/auth/me returns the current user, or 401 without a cookie", async () => {
+  await register(asha);
+  const agent = request.agent(app); // Keeps cookies between requests, like a browser.
+  await agent.post("/api/auth/login").send({ email: asha.email, password: asha.password });
+
+  const signedIn = await agent.get("/api/auth/me");
+  const signedOut = await request(app).get("/api/auth/me");
+
+  expect(signedIn.status).toBe(200);
+  expect(signedIn.body.user.email).toBe(asha.email);
+  expect(signedOut.status).toBe(401);
 });
+
+it("POST /api/auth/logout clears the cookie", async () => {
+  await register(asha);
+  const agent = request.agent(app);
+  await agent.post("/api/auth/login").send({ email: asha.email, password: asha.password });
+
+  expect((await agent.post("/api/auth/logout")).status).toBe(204);
+  expect((await agent.get("/api/auth/me")).status).toBe(401);
+});
+
+it("requireRole('instructor') returns 403 for a student", async () => {
+  const roleApp = express();
+  roleApp.get(
+    "/:role",
+    (req, res, next) => {
+      res.locals.user = { role: req.params.role };
+      next();
+    },
+    requireRole("instructor"),
+    (_req, res) => {
+      res.sendStatus(200);
+    },
+  );
+  roleApp.use(errorHandler);
+
+  expect((await request(roleApp).get("/student")).status).toBe(403);
+  expect((await request(roleApp).get("/instructor")).status).toBe(200);
+});
+});
+
