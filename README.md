@@ -2,7 +2,7 @@
 
 Code feedback for students learning JavaScript. Tests run on each submission, AI drafts hints instead of answers, and an instructor approves them before the student sees anything.
 
-**Status:** early development. The app skeleton works. Registration is in progress. See the [milestones](docs/MILESTONES.md).
+**Status:** early development. Accounts work. Exercises are next. See the [milestones](docs/MILESTONES.md).
 
 ## Run it
 
@@ -22,7 +22,7 @@ You need Node 22.12 or later and a MongoDB database, either installed locally or
    npm run dev
    ```
 
-4. Open http://localhost:5173. Both lines should say "running" and "connected".
+4. Open http://localhost:5173. You should see the sign-in page.
 
 ## Commands
 
