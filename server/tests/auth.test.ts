@@ -1,12 +1,85 @@
-import { describe, it } from "vitest";
+import bcrypt from "bcryptjs";
+import request from "supertest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+import { User } from "../src/models/user.js";
+import { startTestDb, stopTestDb } from "./db.js";
 
-// Milestone 1. Turn each todo into a real test, then make it pass.
-// For a throwaway database in tests: npm i -D mongodb-memory-server -w server
-describe("auth", () => {
-  it.todo("POST /api/auth/register creates a user and never returns passwordHash");
-  it.todo("register ignores role: 'instructor' in the body and always creates a student");
-  it.todo("register returns 409 when the email exists, even with different letter case");
-  it.todo("register returns 400 with field errors for a bad email or short password");
+const app = createApp();
+const asha = { name: "Asha", email: "asha@example.com", password: "correct-horse" };
+
+const register = (body: object) => request(app).post("/api/auth/register").send(body);
+
+beforeAll(async () => {
+  await startTestDb();
+  await User.init(); // Wait for the unique index before testing duplicates.
+}, 300_000); // The first run may download MongoDB.
+
+afterAll(stopTestDb);
+
+beforeEach(async () => {
+  await User.deleteMany({});
+});
+
+describe("POST /api/auth/register", () => {
+  it("creates a user and never returns passwordHash", async () => {
+    const res = await register(asha);
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      user: { id: expect.any(String), name: "Asha", email: "asha@example.com", role: "student" },
+    });
+  });
+
+  it("stores a bcrypt hash, not the password", async () => {
+    await register(asha);
+
+    const user = await User.findOne({ email: asha.email }).select("+passwordHash").orFail();
+    expect(user.passwordHash).not.toContain(asha.password);
+    expect(await bcrypt.compare(asha.password, user.passwordHash)).toBe(true);
+  });
+
+  it("ignores role: 'instructor' in the body and always creates a student", async () => {
+    const res = await register({ ...asha, role: "instructor" });
+
+    expect(res.status).toBe(201);
+    const user = await User.findOne({ email: asha.email }).orFail();
+    expect(user.role).toBe("student");
+  });
+
+  it("returns 409 when the email exists, even with different letter case", async () => {
+    await register(asha);
+    const res = await register({ ...asha, email: "ASHA@Example.com" });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("EMAIL_TAKEN");
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  it("creates one account when two identical requests arrive together", async () => {
+    const results = await Promise.all([register(asha), register(asha)]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  it("returns 400 with field errors for a bad email or short password", async () => {
+    const res = await register({ name: "Asha", email: "not-an-email", password: "short" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    const paths = res.body.error.fields.map((f: { path: string }) => f.path);
+    expect(paths.sort()).toEqual(["email", "password"]);
+    expect(await User.countDocuments()).toBe(0);
+  });
+
+  it("returns 400 when there is no body", async () => {
+    const res = await request(app).post("/api/auth/register");
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("login and sessions", () => {
   it.todo("POST /api/auth/login sets an httpOnly, SameSite=Lax cookie");
   it.todo("login gives the same 401 message for a wrong password and an unknown email");
   it.todo("login rejects { email: { $ne: null } } with 400");

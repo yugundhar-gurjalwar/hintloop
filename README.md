@@ -2,7 +2,7 @@
 
 Code feedback for students learning JavaScript. Tests run on each submission, AI drafts hints instead of answers, and an instructor approves them before the student sees anything.
 
-**Status:** early development. The app skeleton works. Accounts are next. See the [milestones](docs/MILESTONES.md).
+**Status:** early development. The app skeleton works. Registration is in progress. See the [milestones](docs/MILESTONES.md).
 
 ## Run it
 
