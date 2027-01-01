@@ -12,8 +12,8 @@ Work in small pull requests, even alone: one branch per task, a clear descriptio
 - [x] Register route, with Zod validation
 - [x] Login, logout and `me` routes
 - [x] `requireAuth` and `requireRole` middleware
-- [ ] Rate limit on login and register
-- [ ] Script that promotes a user to instructor
+- [x] Rate limit on login and register
+- [x] Script that promotes a user to instructor
 - [x] Login and register pages in React
 - [ ] Deploy the app, even this early
 

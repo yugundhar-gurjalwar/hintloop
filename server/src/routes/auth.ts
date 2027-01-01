@@ -5,16 +5,18 @@ import { toPublicUser, User } from "../models/user.js";
 import { registerSchema } from "../validation/auth.js";
 import { loginSchema } from "../validation/auth.js";
 import { requireAuth } from "../middleware/auth.js";
+import { createLoginLimiters, createRegisterLimiter } from "../middleware/rateLimit.js";
 import { SESSION_COOKIE, setSessionCookie } from "../session.js";
 
-const BCRYPT_COST = 12;
+// 10 is the usual minimum. Each step up doubles the time, and the free live server is slow.
+const BCRYPT_COST = 10;
 const MONGO_DUPLICATE_KEY = 11000;
 const DUMMY_HASH = bcrypt.hashSync("no-such-user", BCRYPT_COST);
 
 export const authRouter = Router();
 
 // Express 5 sends errors from async handlers to errorHandler, so no try/catch wrapper is needed.
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", createRegisterLimiter(), async (req, res) => {
   const { name, email, password } = registerSchema.parse(req.body);
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
 
@@ -33,7 +35,7 @@ function isDuplicateKey(err: unknown): boolean {
   return err instanceof Error && "code" in err && err.code === MONGO_DUPLICATE_KEY;
 }
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", ...createLoginLimiters(), async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
 
   // passwordHash has select: false, so it must be requested explicitly.
