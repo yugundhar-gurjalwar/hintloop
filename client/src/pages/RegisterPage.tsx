@@ -15,7 +15,7 @@ export function RegisterPage() {
 
   return (
     <main className="card">
-      <title>Create an account | HintLoop</title>
+      <title>Create an account | HintProof</title>
       <h1>Create an account</h1>
       <form ref={form.formRef} onSubmit={form.onSubmit} noValidate>
         {form.formError && (

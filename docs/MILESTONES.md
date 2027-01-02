@@ -15,7 +15,7 @@ Work in small pull requests, even alone: one branch per task, a clear descriptio
 - [x] Rate limit on login and register
 - [x] Script that promotes a user to instructor
 - [x] Login and register pages in React
-- [ ] Deploy the app, even this early
+- [x] Deploy the app, even this early
 
 **Done when:** every todo in `server/tests/auth.test.ts` is a passing test, and you can register on the live site.
 

@@ -1,4 +1,4 @@
-# HintLoop
+# HintProof
 
 Code feedback for students learning JavaScript. Tests run on each submission, AI drafts hints instead of answers, and an instructor approves them before the student sees anything.
 

@@ -13,7 +13,7 @@ export function LoginPage() {
 
   return (
     <main className="card">
-      <title>Sign in | HintLoop</title>
+      <title>Sign in | HintProof</title>
       <h1>Sign in</h1>
       <form ref={form.formRef} onSubmit={form.onSubmit} noValidate>
         {form.formError && (

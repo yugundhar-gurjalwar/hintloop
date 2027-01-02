@@ -1,4 +1,4 @@
-# HintLoop: product and technical spec
+# HintProof: product and technical spec
 
 ## Problem
 
@@ -6,7 +6,7 @@ Students learning JavaScript get stuck and wait for an instructor. General AI ch
 
 ## Solution
 
-A student submits code for an exercise. HintLoop runs the tests, and an AI drafts hints that point towards the bug without giving the answer. An instructor approves, edits or rejects the draft. The student only ever sees feedback that an instructor approved.
+A student submits code for an exercise. HintProof runs the tests, and an AI drafts hints that point towards the bug without giving the answer. An instructor approves, edits or rejects the draft. The student only ever sees feedback that an instructor approved.
 
 ## What version 1 does
 
