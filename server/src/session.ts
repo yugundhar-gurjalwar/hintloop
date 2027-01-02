@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Response } from "express";
 import { env } from "./env.js";
 
-export const SESSION_COOKIE = "hintloop_session";
+export const SESSION_COOKIE = "hintproof_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const sign = (payload: string) => createHmac("sha256", env.SESSION_SECRET).update(payload).digest("base64url");

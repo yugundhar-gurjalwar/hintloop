@@ -19,7 +19,7 @@ export function App() {
   if (status === "error") {
     return (
       <main className="card">
-        <h1>Can't load HintLoop</h1>
+        <h1>Can't load HintProof</h1>
         <p>The server isn't responding. Try again in a moment.</p>
         <button type="button" onClick={() => void retry()}>
           Try again

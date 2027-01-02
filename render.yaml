@@ -1,7 +1,7 @@
 # Render reads this file to create the live site: https://render.com/docs/blueprint-spec
 services:
   - type: web
-    name: hintloop
+    name: hintproof
     runtime: node
     plan: free
     region: singapore

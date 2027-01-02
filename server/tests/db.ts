@@ -9,7 +9,7 @@ export async function startTestDb() {
   let uri = process.env.TEST_MONGODB_URI;
   if (!uri) {
     memoryServer = await MongoMemoryServer.create();
-    uri = memoryServer.getUri("hintloop_test");
+    uri = memoryServer.getUri("hintproof_test");
   }
   await mongoose.connect(uri);
 }

@@ -8,9 +8,9 @@ export function HomePage() {
 
   return (
     <>
-      <title>HintLoop</title>
+      <title>HintProof</title>
       <header className="topbar">
-        <strong>HintLoop</strong>
+        <strong>HintProof</strong>
         <button
           type="button"
           className="secondary"

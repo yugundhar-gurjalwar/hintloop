@@ -99,7 +99,7 @@ describe("login and sessions", () => {
     const res = await login({ email: asha.email, password: asha.password });
 
     const cookies = res.headers["set-cookie"] as unknown as string[];
-    const cookie = cookies.find((c) => c.startsWith("hintloop_session="));
+    const cookie = cookies.find((c) => c.startsWith("hintproof_session="));
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
   });
