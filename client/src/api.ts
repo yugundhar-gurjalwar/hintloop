@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 /** Calls the API. The browser sends the session cookie by itself, because the API is on the same origin. */
-export async function api<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {

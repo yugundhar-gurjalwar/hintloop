@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
 import mongoose from "mongoose";
@@ -7,7 +8,7 @@ import { env } from "./env.js";
 import { HttpError } from "./errors.js";
 import { errorHandler } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.js";
-import cookieParser from "cookie-parser";
+import { exercisesRouter } from "./routes/exercises.js";
 
 const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 
@@ -28,6 +29,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/exercises", exercisesRouter);
 
   app.use("/api", (req) => {
     throw new HttpError(404, "NOT_FOUND", `No route for ${req.method} ${req.originalUrl}`);

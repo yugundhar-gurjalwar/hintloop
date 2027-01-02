@@ -1,6 +1,9 @@
 import { Navigate, Outlet, Route, Routes } from "react-router";
 import { useAuth } from "./auth/AuthContext";
-import { HomePage } from "./pages/HomePage";
+import { Layout } from "./components/Layout";
+import { EditExercisePage, NewExercisePage } from "./pages/ExerciseEditorPage";
+import { ExerciseListPage } from "./pages/ExerciseListPage";
+import { ExercisePage } from "./pages/ExercisePage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
@@ -31,8 +34,13 @@ export function App() {
   return (
     <Routes>
       {/* Signed-in pages. This is for convenience only: the API does the real access checks. */}
-      <Route element={user ? <Outlet /> : <Navigate to="/login" replace />}>
-        <Route index element={<HomePage />} />
+      <Route element={user ? <Layout /> : <Navigate to="/login" replace />}>
+        <Route index element={<ExerciseListPage />} />
+        <Route path="exercises/:id" element={<ExercisePage />} />
+        <Route element={user?.role === "instructor" ? <Outlet /> : <Navigate to="/" replace />}>
+          <Route path="exercises/new" element={<NewExercisePage />} />
+          <Route path="exercises/:id/edit" element={<EditExercisePage />} />
+        </Route>
       </Route>
       {/* Signed-out pages */}
       <Route element={user ? <Navigate to="/" replace /> : <Outlet />}>

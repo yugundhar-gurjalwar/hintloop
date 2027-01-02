@@ -1,16 +1,21 @@
 import { useState } from "react";
+import { Link, Outlet } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 
-export function HomePage() {
+/** The top bar and page frame for everyone who is signed in. */
+export function Layout() {
   const { user, logout } = useAuth();
   const [failed, setFailed] = useState(false);
-  if (!user) return null;
 
   return (
     <>
-      <title>HintProof</title>
       <header className="topbar">
-        <strong>HintProof</strong>
+        <Link to="/" className="brand">
+          HintProof
+        </Link>
+        <span className="who">
+          {user?.name} ({user?.role})
+        </span>
         <button
           type="button"
           className="secondary"
@@ -28,9 +33,7 @@ export function HomePage() {
             You're still signed in, because the server couldn't be reached. Please try again.
           </p>
         )}
-        <h1>Hi, {user.name}</h1>
-        <p>You're signed in as {user.role === "instructor" ? "an instructor" : "a student"}.</p>
-        <p>Exercises will appear here soon.</p>
+        <Outlet />
       </main>
     </>
   );
