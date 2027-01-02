@@ -23,10 +23,11 @@ Work in small pull requests, even alone: one branch per task, a clear descriptio
 
 ## 2. Exercises (11 to 17 January)
 
-- [ ] `Exercise` model and routes
-- [ ] Instructor form with a test editor
-- [ ] Student list and detail pages
-- [ ] Seed script with 10 exercises you wrote yourself
+- [x] `Exercise` model and routes
+- [x] Instructor form with a test editor
+- [x] Student list and detail pages
+- [x] Seed script with the first 3 exercises
+- [ ] 7 more exercises, created with the form or added to the seed script
 
 **Done when:** a test proves that students never receive hidden tests.
 

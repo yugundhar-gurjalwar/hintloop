@@ -88,7 +88,7 @@ Keeping `aiDraft` and `finalFeedback` apart lets us measure how much instructors
 | POST /api/auth/logout | anyone | clear the cookie |
 | GET /api/auth/me | signed in | current user |
 | GET /api/exercises | signed in | list, with cursor pagination |
-| GET /api/exercises/:id | signed in | details; students never receive hidden tests |
+| GET /api/exercises/:id | signed in | details; students get the number of hidden tests, never the tests |
 | POST /api/exercises | instructor | create a draft |
 | PATCH /api/exercises/:id | instructor | edit or publish |
 | POST /api/exercises/:id/submissions | student | submit code |
